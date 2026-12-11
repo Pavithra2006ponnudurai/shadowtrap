@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="posture" id="posture" data-level="low">
+  <div>
+    <div class="posture-label" id="posture-label">Checking…</div>
+    <p class="posture-text" id="posture-text">Reading recorded events.</p>
+  </div>
+  <div class="posture-meta"><span class="live-dot" id="live-dot"></span><span id="updated">Waiting for data</span></div>
+</div>
+
+<div class="banner banner-token" id="token-banner" hidden role="alert">
+  <strong>Honeytoken alert.</strong> <span id="token-banner-text"></span>
+  <a href="/honeytokens">Open honeytoken monitor</a>
+</div>
+
+<div class="banner banner-empty" id="empty-banner" hidden>
+  <div><strong>No events recorded yet.</strong> Visit a decoy such as <a href="/honeypots">the honeypot list</a> offers, or load clearly-labelled simulated events to explore the dashboard.</div>
+  <button class="btn" data-action="load-demo">Load simulated demo data</button>
+</div>
+
+<section class="stat-strip" aria-label="Event statistics">
+  <div class="stat"><span class="stat-n" data-stat="total">0</span><span class="stat-l">Total events</span></div>
+  <div class="stat s-critical"><span class="stat-n" data-stat="critical">0</span><span class="stat-l">Critical</span></div>
+  <div class="stat s-high"><span class="stat-n" data-stat="high">0</span><span class="stat-l">High risk</span></div>
+  <div class="stat s-medium"><span class="stat-n" data-stat="medium">0</span><span class="stat-l">Medium risk</span></div>
+  <div class="stat s-low"><span class="stat-n" data-stat="low">0</span><span class="stat-l">Low risk</span></div>
+  <div class="stat"><span class="stat-n" data-stat="unique_ips">0</span><span class="stat-l">Unique sources</span></div>
+  <div class="stat s-token"><span class="stat-n" data-stat="honeytokens">0</span><span class="stat-l">Honeytoken triggers</span></div>
+</section>
+
+<div class="grid g-main">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Attack activity</h2>
+      <div class="seg" role="group" aria-label="Time range">
+        <button class="seg-btn" data-range="1h">1 hour</button>
+        <button class="seg-btn on" data-range="24h">24 hours</button>
+        <button class="seg-btn" data-range="7d">7 days</button>
+      </div>
+    </div>
+    <div class="legend"><span><i class="sw sw-cyan"></i>All events</span><span><i class="sw sw-red"></i>High and critical</span></div>
+    <div class="chart" id="chart-timeline" role="img" aria-label="Attack activity timeline"></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Risk distribution</h2></div>
+    <div class="chart donut-wrap" id="chart-risk" role="img" aria-label="Risk distribution"></div>
+  </section>
+</div>
+
+<div class="grid g-main">
+  <section class="panel">
+    <div class="panel-head"><h2>Recent suspicious activity</h2><a href="/incidents?risk=" class="link-sm">All incidents</a></div>
+    <div class="table-wrap">
+      <table class="data" id="recent-table">
+        <thead><tr><th>Event</th><th>Time (UTC)</th><th>Source</th><th>Request</th><th>Risk</th></tr></thead>
+        <tbody><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Most requested endpoints</h2></div>
+      <div id="top-endpoints" class="bars"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Event statistics</h2></div>
+      <dl class="kv" id="event-stats">
+        <dt>Last 24 hours</dt><dd data-stat="last_24h">0</dd>
+        <dt>Average risk score</dt><dd data-stat="avg_score">0</dd>
+      </dl>
+      <div id="type-bars" class="bars"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,10 @@
+/* Plain, deliberately unremarkable styling for simulated decoy pages. */
+body { font: 15px/1.5 Arial, Helvetica, sans-serif; background: #eef0f3; color: #222; margin: 0; }
+.box { max-width: 420px; margin: 8vh auto; background: #fff; border: 1px solid #ccd; padding: 24px 28px; border-radius: 4px; }
+h1 { font-size: 20px; margin: 0 0 16px; }
+label { display: block; margin-bottom: 12px; font-size: 13px; }
+input { display: block; width: 100%; padding: 7px; margin-top: 4px; border: 1px solid #99a; box-sizing: border-box; }
+button { padding: 8px 16px; background: #345; color: #fff; border: 0; cursor: pointer; }
+.err { color: #a22; } .meta { font: 12px monospace; word-break: break-all; color: #555; }
+.listing { width: 100%; border-collapse: collapse; } .listing td, .listing th { text-align: left; padding: 4px 6px; border-bottom: 1px solid #eee; }
+.decoy-note { margin-top: 22px; font-size: 11px; color: #889; border-top: 1px solid #eee; padding-top: 8px; }

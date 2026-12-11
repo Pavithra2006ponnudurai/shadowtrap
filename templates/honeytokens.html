@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import risk, sim with context %}
+{% block content %}
+<p class="lead">These tokens are fictional demo values planted inside decoys. They open nothing. If one shows up in a request header, URL or body, someone read it from a decoy and tried to use it, which scores at least 85. Only the token ID is stored, never the submitted request value.</p>
+<section class="panel">
+<div class="panel-head"><h2>Planted tokens</h2></div>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>ID</th><th>Token</th><th>Demo value</th><th>Planted in</th><th>Triggers</th><th>Sources</th><th>Last triggered (UTC)</th><th>Test</th></tr></thead>
+  <tbody>
+  {% for t in tokens %}
+  <tr>
+    <td class="mono">{{ t.id }}</td>
+    <td><strong>{{ t.label }}</strong><div class="dim">{{ t.description }}</div></td>
+    <td class="mono">{{ t.value }}</td>
+    <td class="mono">{{ t.planted_in }}</td>
+    <td>{% if t.triggers %}<span class="risk risk-critical">{{ t.triggers }}</span>{% else %}0{% endif %}</td>
+    <td>{{ t.sources }}</td>
+    <td class="nowrap">{{ t.last_triggered|ts if t.last_triggered else '-' }}</td>
+    <td><button class="btn btn-sm" data-action="test-token" data-path="{{ t.planted_in }}" data-value="{{ t.value }}" data-id="{{ t.id }}">Trigger test</button></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="note">"Trigger test" sends a real request from your browser to the decoy, carrying the demo token in an Authorization header. The full pipeline records it.</p>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Trigger log</h2></div>
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Event</th><th>Time (UTC)</th><th>Token</th><th>Source</th><th>Endpoint</th><th>Risk</th><th>Fingerprint</th></tr></thead>
+  <tbody>
+  {% for e in log %}
+  <tr>
+    <td class="nowrap"><a class="mono" href="{{ url_for('incident_detail', event_id=e.id) }}">{{ e.id|evt }}</a> {{ sim(e.is_simulated) }}</td>
+    <td class="nowrap">{{ e.ts|ts }}</td><td class="mono">{{ e.honeytoken_id }}</td>
+    <td><a class="mono" href="{{ url_for('profile_detail', ip=e.source_ip) }}">{{ e.source_ip }}</a></td>
+    <td class="mono"><span class="method">{{ e.method }}</span> {{ e.endpoint }}</td>
+    <td class="nowrap">{{ risk(e.risk_level) }} <span class="score">{{ e.risk_score }}</span></td>
+    <td class="mono dim">{{ e.fingerprint }}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="empty">No token has been triggered. Use "Trigger test" above to see one.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}

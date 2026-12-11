@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import sim with context %}
+{% block content %}
+<p class="lead">Decoys are simulated resources. Nothing here is real, and no real file or system is exposed. Every request to an enabled decoy becomes a scored event. Disabled decoys answer 404 and are logged as ordinary path probes.</p>
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Decoy</th><th>Path</th><th>What it simulates</th><th>Base risk</th><th>Hits</th><th>Last hit (UTC)</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for h in honeypots %}
+  <tr>
+    <td><strong>{{ h.name }}</strong></td>
+    <td class="mono">{{ h.path }}</td>
+    <td class="reason">{{ h.description }}</td>
+    <td>+{{ h.weight }}</td>
+    <td>{{ h.hits }}</td>
+    <td class="nowrap">{{ h.last_hit|ts if h.last_hit else '-' }}</td>
+    <td><button class="switch {{ 'on' if h.enabled else '' }}" role="switch" aria-checked="{{ 'true' if h.enabled else 'false' }}" aria-label="Enable {{ h.name }}" data-action="toggle-honeypot" data-id="{{ h.id }}"><span></span></button></td>
+    <td class="nowrap">
+      <button class="btn btn-sm" data-action="test-endpoint" data-path="{{ h.path }}">Send test request</button>
+      <a class="btn btn-ghost btn-sm" href="{{ h.path }}" target="_blank" rel="noopener">Open decoy</a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+<p class="note">Test requests come from this browser to 127.0.0.1 and are recorded like any other visitor. Use <a href="/incidents">Incidents</a> to see them.</p>
+{% endblock %}

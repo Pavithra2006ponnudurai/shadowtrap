@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import risk, sim with context %}
+{% block content %}
+<div class="grid g-even">
+  <section class="panel">
+    <div class="panel-head"><h2>Export events</h2></div>
+    <form class="stack-form" method="get" action="/reports/csv" id="export-form">
+      <div class="row2">
+        <label>Risk<select name="risk"><option value="">Any</option>{% for l in levels %}<option value="{{ l }}">{{ l|title }}</option>{% endfor %}</select></label>
+        <label>Event type<select name="type"><option value="">Any</option>{% for k, v in events_types.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+      </div>
+      <div class="row2">
+        <label>From<input type="date" name="date_from"></label>
+        <label>To<input type="date" name="date_to"></label>
+      </div>
+      <label>Source IP<input name="ip" maxlength="45" placeholder="Optional"></label>
+      <div class="actions">
+        <button class="btn" type="submit">Download CSV</button>
+        <button class="btn btn-ghost" type="submit" formaction="/reports/pdf/summary">Download PDF summary</button>
+      </div>
+    </form>
+    <p class="note">Both exports use the filters above. CSV cells that could run as spreadsheet formulas are neutralised.</p>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Single incident report</h2></div>
+    <form class="stack-form" method="get" action="/reports/pdf/incident">
+      <label>Event ID<input name="event_id" required maxlength="12" placeholder="EVT-000001 or 1"></label>
+      <div class="actions"><button class="btn" type="submit">Generate PDF</button></div>
+    </form>
+    <h3 class="sub">Recent incidents</h3>
+    <ul class="plain tight">
+      {% for e in recent %}<li><a class="mono" href="{{ url_for('incident_detail', event_id=e.id) }}">{{ e.id|evt }}</a> {{ risk(e.risk_level) }} <span class="dim">{{ e.method }} {{ e.endpoint }}</span>
+        <a class="link-sm" href="{{ url_for('export_pdf_incident', event_id=e.id) }}">PDF</a></li>
+      {% else %}<li class="empty">No incidents yet.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>Event timeline{% if tl_ip %} for {{ tl_ip }}{% endif %}</h2>
+    <form class="inline-form" method="get" action="/reports"><input name="ip" value="{{ tl_ip }}" maxlength="45" placeholder="Filter by source IP" aria-label="Source IP"><button class="btn btn-sm" type="submit">Show</button>{% if tl_ip %}<a class="btn btn-ghost btn-sm" href="/reports">Clear</a>{% endif %}</form></div>
+  <ol class="timeline">
+    {% for e in timeline %}
+    <li class="tl-{{ e.risk_level|lower }}">
+      <span class="tl-time">{{ e.ts|ts }}</span>
+      <div><a class="mono" href="{{ url_for('incident_detail', event_id=e.id) }}">{{ e.id|evt }}</a> {{ risk(e.risk_level) }} {{ sim(e.is_simulated) }}
+        <span class="method">{{ e.method }}</span> <span class="mono">{{ e.endpoint }}</span> from <span class="mono">{{ e.source_ip }}</span>
+        <div class="dim">{{ e.reason }}</div></div>
+    </li>
+    {% else %}<li class="empty">No events to show.</li>{% endfor %}
+  </ol>
+</section>
+{% endblock %}

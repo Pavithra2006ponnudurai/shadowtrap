@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid g-even">
+<section class="panel">
+  <div class="panel-head"><h2>About SHADOWTRAP {{ version }}</h2></div>
+  <p>A defensive deception platform: simulated decoy endpoints record who touches them, a transparent rule-based detector scores every request, and the results feed alerts, profiles and forensic reports. It runs on your machine and talks to nothing else.</p>
+  <dl class="kv wide">
+    <dt>Listener</dt><dd class="mono">{{ cfg.HOST }}:{{ cfg.PORT }} (loopback only)</dd>
+    <dt>Database</dt><dd class="mono">{{ db_path }}</dd>
+    <dt>Database size</dt><dd>{{ (db_size / 1024)|round(1) }} KB</dd>
+    <dt>Schema version</dt><dd>{{ schema }}</dd>
+    <dt>Events stored</dt><dd>{{ total }} ({{ sim }} simulated)</dd>
+  </dl>
+  <h3 class="sub">Privacy rules</h3>
+  <ul class="plain tight">
+    <li>Passwords are never stored. Only field names and lengths are kept.</li>
+    <li>Usernames are kept only if they are generic (such as admin or root); otherwise they are redacted.</li>
+    <li>Honeytokens are fictional. No real credential is ever collected or checked.</li>
+    <li>No external API calls, fonts or scripts are used.</li>
+  </ul>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Data controls</h2></div>
+  <div class="setting">
+    <div><strong>Show simulated data</strong><div class="dim">Include events flagged SIM in every page, chart and export.</div></div>
+    <button class="switch {{ 'on' if include_sim else '' }}" role="switch" aria-checked="{{ 'true' if include_sim else 'false' }}" aria-label="Show simulated data" data-action="toggle-sim"><span></span></button>
+  </div>
+  <div class="setting">
+    <div><strong>Simulated demo data</strong><div class="dim">Adds about 60 clearly labelled events from reserved documentation addresses, scored by the real detector.</div></div>
+    <div class="actions"><button class="btn btn-sm" data-action="load-demo">Load</button><button class="btn btn-ghost btn-sm" data-action="clear-demo">Remove</button></div>
+  </div>
+  <div class="setting">
+    <div><strong>Delete all events</strong><div class="dim">Permanently removes every event and alert, real and simulated.</div></div>
+    <button class="btn btn-danger btn-sm" data-action="clear-all">Delete everything</button>
+  </div>
+</section>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>How detection works</h2></div>
+  <p>Detection is a set of plain rules, not AI or machine learning. Each rule adds fixed points to a 0-100 score; bands are 0-24 low, 25-49 medium, 50-74 high, 75-100 critical. Every event shows which rules fired and why.</p>
+  <div class="table-wrap"><table class="data compact">
+    <thead><tr><th>Signal</th><th>Points</th><th>Trigger</th></tr></thead>
+    <tbody>
+      <tr><td>Decoy endpoint accessed</td><td>10 to 30</td><td>Base weight per decoy (shown on Honeypots page)</td></tr>
+      <tr><td>Unmapped path requested</td><td>3</td><td>Path that matches no decoy and no page</td></tr>
+      <tr><td>Unusual HTTP method</td><td>8 to 25</td><td>OPTIONS 8, PUT/PATCH/DELETE 15, non-standard 20, TRACE/CONNECT 25</td></tr>
+      <tr><td>Repeated requests (burst)</td><td>10 / 20 / 30</td><td>5 / 15 / 30 requests from one source in 60 seconds</td></tr>
+      <tr><td>Brute-force-like logins</td><td>20 / 30 / 40</td><td>3 / 6 / 10 login submissions in 5 minutes</td></tr>
+      <tr><td>Repeated decoy access</td><td>10</td><td>Same decoy 3 or more times in 10 minutes</td></tr>
+      <tr><td>Sweep across decoys</td><td>15 / 25</td><td>3 / 5 different decoys in 10 minutes</td></tr>
+      <tr><td>Scanner User-Agent</td><td>20</td><td>Names a known scanning tool</td></tr>
+      <tr><td>Scripted or missing User-Agent</td><td>5 / 10</td><td>curl, python-requests and similar / header absent</td></tr>
+      <tr><td>Browser headers missing</td><td>5</td><td>No Accept or Accept-Language</td></tr>
+      <tr><td>Attack pattern in request</td><td>20</td><td>Traversal, SQLi, script, command or JNDI patterns</td></tr>
+      <tr><td>Oversized body</td><td>10</td><td>10 KB or more</td></tr>
+      <tr><td>Honeytoken presented</td><td>60, minimum score 85</td><td>A planted demo token value appears in the request</td></tr>
+    </tbody></table></div>
+  <p class="note"><strong>Limitations.</strong> Thresholds are hand-chosen, not learned. A slow, low-volume attacker can stay below them. Sources are identified by IP address only, so shared or rotating addresses are not linked. The fingerprint groups similar clients; it is not an identity. This tool only observes traffic sent to it and performs no scanning or attacks.</p>
+</section>
+{% endblock %}

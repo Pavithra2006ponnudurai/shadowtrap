@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import risk, sim, event_table with context %}
+{% block content %}
+<div class="detail-head">
+  <div>
+    <div class="big-id mono">{{ ev.id|evt }} {{ sim(ev.is_simulated) }}</div>
+    <div class="muted">{{ ev.ts|ts }} UTC</div>
+  </div>
+  <div class="gauge risk-{{ ev.risk_level|lower }}"><span class="gauge-n">{{ ev.risk_score }}</span><span>{{ ev.risk_level }}</span></div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('export_pdf_incident', event_id=ev.id) }}">Download PDF report</a>
+    <a class="btn btn-ghost" href="/incidents">Back to incidents</a>
+  </div>
+</div>
+<div class="grid g-even">
+  <section class="panel">
+    <div class="panel-head"><h2>Event metadata</h2></div>
+    <dl class="kv wide">
+      <dt>Source IP</dt><dd><a class="mono" href="{{ url_for('profile_detail', ip=ev.source_ip) }}">{{ ev.source_ip }}</a></dd>
+      <dt>Event type</dt><dd>{{ events_types.get(ev.event_type, ev.event_type) }}</dd>
+      <dt>Endpoint</dt><dd class="mono">{{ ev.endpoint }}</dd>
+      <dt>HTTP method</dt><dd><span class="method">{{ ev.method }}</span></dd>
+      <dt>Query string</dt><dd class="mono">{{ ev.query_string or '-' }}</dd>
+      <dt>Body summary</dt><dd class="mono">{{ ev.body_summary or '-' }}</dd>
+      <dt>Request fingerprint</dt><dd class="mono">{{ ev.fingerprint }}</dd>
+      <dt>User agent</dt><dd class="mono">{{ ev.user_agent or '-' }}</dd>
+      <dt>Honeytoken</dt><dd>{% if ev.honeytoken_id %}<a href="/honeytokens">{{ ev.honeytoken_id }}</a>{% else %}none{% endif %}</dd>
+    </dl>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Why this score</h2></div>
+    <p class="reason-full">{{ ev.reason }}</p>
+    <table class="data compact">
+      <thead><tr><th>Signal</th><th>Points</th><th>Explanation</th></tr></thead>
+      <tbody>
+      {% for s in ev.signal_list %}
+        <tr><td>{{ s.label }}</td><td class="nowrap">+{{ s.points }}</td><td>{{ s.detail }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">No signals fired.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p class="note">Rule-based scoring: points are summed and capped at 100. Bands: 0-24 low, 25-49 medium, 50-74 high, 75-100 critical.</p>
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>Nearby activity from {{ ev.source_ip }}</h2></div>
+  {% if related %}{{ event_table(related) }}{% else %}<p class="empty">This is the only event from this source.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import risk, sim, event_table with context %}
+{% block content %}
+<div class="detail-head">
+  <div>
+    <div class="big-id mono">{{ p.source_ip }} {{ sim(p.simulated) }}</div>
+    <div class="muted">First seen {{ p.first_seen|ts }} UTC, last seen {{ p.last_seen|ts }} UTC</div>
+  </div>
+  <div class="gauge risk-{{ p.risk_level|lower }}"><span class="gauge-n">{{ p.risk_score }}</span><span>{{ p.risk_level }}</span></div>
+  <div class="actions"><a class="btn" href="{{ url_for('reports_page', ip=p.source_ip) }}">View timeline</a><a class="btn btn-ghost" href="/profiles">Back to profiles</a></div>
+</div>
+<div class="grid g-three">
+  <section class="panel"><div class="panel-head"><h2>Activity</h2></div>
+    <dl class="kv wide"><dt>Total requests</dt><dd>{{ p.total }}</dd><dt>Suspicious events</dt><dd>{{ p.suspicious }}</dd>
+    <dt>Average score</dt><dd>{{ p.avg_score }}</dd><dt>Highest score</dt><dd>{{ p.max_score }}</dd><dt>Honeytoken hits</dt><dd>{{ p.token_hits }}</dd></dl></section>
+  <section class="panel"><div class="panel-head"><h2>Most accessed endpoints</h2></div>
+    {% set top = p.endpoints[0].count if p.endpoints else 1 %}
+    <div class="bars">{% for e in p.endpoints %}<div class="bar-row"><span class="bar-l mono" title="{{ e.endpoint }}">{{ e.endpoint }}</span><span class="bar-t"><i data-w="{{ (e.count / top * 100)|round|int }}"></i></span><span class="bar-n">{{ e.count }}</span></div>{% endfor %}</div></section>
+  <section class="panel"><div class="panel-head"><h2>Methods and clients</h2></div>
+    <p>{% for m in p.method_counts %}<span class="method">{{ m.method }}</span> {{ m.count }}&nbsp;&nbsp;{% endfor %}</p>
+    <ul class="plain">{% for fp in p.fingerprint_list %}<li><span class="mono">{{ fp.fingerprint }}</span> <span class="dim">{{ fp.count }} req</span><br><span class="dim clip-2">{{ fp.user_agent or 'no user agent' }}</span></li>{% endfor %}</ul></section>
+</div>
+<section class="panel"><div class="panel-head"><h2>Event history</h2></div>{{ event_table(p.history, true) }}</section>
+{% endblock %}

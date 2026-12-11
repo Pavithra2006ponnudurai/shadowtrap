@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import event_table with context %}
+{% block content %}
+<form class="filters" method="get" action="/incidents">
+  <label class="grow">Search<input type="search" name="q" value="{{ f.q }}" maxlength="100" placeholder="Endpoint, IP, reason, fingerprint, EVT-000123"></label>
+  <label>Risk<select name="risk"><option value="">Any</option>{% for l in levels %}<option value="{{ l }}" {{ 'selected' if f.risk == l }}>{{ l|title }}</option>{% endfor %}</select></label>
+  <label>Event type<select name="type"><option value="">Any</option>{% for k, v in events_types.items() %}<option value="{{ k }}" {{ 'selected' if f.type == k }}>{{ v }}</option>{% endfor %}</select></label>
+  <label>Source IP<input name="ip" value="{{ f.ip }}" maxlength="45" placeholder="e.g. 198.51"></label>
+  <label>From<input type="date" name="date_from" value="{{ f.date_from }}"></label>
+  <label>To<input type="date" name="date_to" value="{{ f.date_to }}"></label>
+  <div class="filter-actions"><button class="btn" type="submit">Apply filters</button><a class="btn btn-ghost" href="/incidents">Reset</a></div>
+</form>
+<section class="panel">
+  <div class="panel-head"><h2>{{ pg.total }} incident{{ '' if pg.total == 1 else 's' }}</h2>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('export_csv', **qs) }}">Export these as CSV</a></div>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Event</th><th>Time (UTC)</th><th>Source</th><th>Type</th><th>Endpoint</th><th>Method</th><th>Risk</th><th>Detection reason</th><th>Fingerprint</th></tr></thead>
+    <tbody>
+    {% for e in events %}
+    <tr>
+      <td class="nowrap"><a class="mono" href="{{ url_for('incident_detail', event_id=e.id) }}">{{ e.id|evt }}</a>{% if e.is_simulated %} <span class="sim">SIM</span>{% endif %}</td>
+      <td class="nowrap">{{ e.ts|ts }}</td>
+      <td><a class="mono" href="{{ url_for('profile_detail', ip=e.source_ip) }}">{{ e.source_ip }}</a></td>
+      <td>{{ events_types.get(e.event_type, e.event_type) }}</td>
+      <td class="mono clip">{{ e.endpoint }}</td>
+      <td><span class="method">{{ e.method }}</span></td>
+      <td class="nowrap"><span class="risk risk-{{ e.risk_level|lower }}">{{ e.risk_level }}</span> <span class="score">{{ e.risk_score }}</span></td>
+      <td class="reason">{{ e.reason }}</td>
+      <td class="mono dim">{{ e.fingerprint }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9" class="empty">No incidents match these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if pg.pages > 1 %}
+  <nav class="pager" aria-label="Pages">
+    {% if pg.page > 1 %}<a class="btn btn-ghost btn-sm" href="{{ url_for('incidents_page', page=pg.page-1, **qs) }}">Previous</a>{% endif %}
+    <span>Page {{ pg.page }} of {{ pg.pages }}</span>
+    {% if pg.page < pg.pages %}<a class="btn btn-ghost btn-sm" href="{{ url_for('incidents_page', page=pg.page+1, **qs) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

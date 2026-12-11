@@ -1,0 +1,52 @@
+{% from '_macros.html' import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{{ title }} - {{ app_name }}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side">
+    <a class="brand" href="/" aria-label="SHADOWTRAP dashboard">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 2l12 7v14l-12 7L4 23V9z" fill="none" stroke="#22d3ee" stroke-width="1.8"/><circle cx="16" cy="16" r="5" fill="none" stroke="#22d3ee" stroke-width="1.8"/><circle cx="16" cy="16" r="1.8" fill="#22d3ee"/></svg>
+      <span class="wordmark">SHADOWTRAP<small>{{ version }}</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      {% for key, label, href, ic in nav %}
+      <a href="{{ href }}" class="{{ 'on' if page == key else '' }}" {% if page == key %}aria-current="page"{% endif %}>{{ icon(ic) }}<span>{{ label }}</span></a>
+      {% endfor %}
+    </nav>
+    <div class="side-foot">
+      <span class="dot"></span> Listening on 127.0.0.1 only
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="icon-btn menu-btn" data-action="nav-toggle" aria-label="Toggle navigation">{{ icon('menu') }}</button>
+      <h1 class="page-title">{{ title }}</h1>
+      <div class="top-actions">
+        {% if include_sim %}<span class="sim sim-lg" title="Simulated demo events are included in all figures">Simulated data shown</span>{% endif %}
+        <button class="icon-btn bell" data-action="alerts-toggle" aria-label="Alerts" aria-expanded="false">
+          {{ icon('bell') }}<span class="badge" id="alert-count" {% if not unread_alerts %}hidden{% endif %}>{{ unread_alerts }}</span>
+        </button>
+      </div>
+    </header>
+    <section class="alert-panel" id="alert-panel" hidden aria-label="Alerts">
+      <div class="ap-head"><strong>Alerts</strong><button class="btn btn-ghost btn-sm" data-action="ack-all">Mark all read</button></div>
+      <ul id="alert-list"><li class="empty">Loading…</li></ul>
+    </section>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

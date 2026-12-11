@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import risk, sim with context %}
+{% block content %}
+<p class="lead">One profile per source address, built only from recorded events. Profile risk is the highest single-event score plus one point per suspicious event (up to +10). The fingerprint is a truncated hash of a few request headers, so it groups similar clients without identifying a person.</p>
+<form class="filters" method="get" action="/profiles">
+  <label class="grow">Source IP<input name="q" value="{{ q }}" maxlength="45" placeholder="Start of an address, e.g. 198.51"></label>
+  <div class="filter-actions"><button class="btn" type="submit">Search</button><a class="btn btn-ghost" href="/profiles">Reset</a></div>
+</form>
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Source</th><th>Profile risk</th><th>First seen (UTC)</th><th>Last seen (UTC)</th><th>Requests</th><th>Suspicious</th><th>Top endpoint</th><th>Methods</th><th>Fingerprints</th></tr></thead>
+  <tbody>
+  {% for p in profiles %}
+  <tr>
+    <td class="nowrap"><a class="mono" href="{{ url_for('profile_detail', ip=p.source_ip) }}">{{ p.source_ip }}</a> {{ sim(p.simulated) }}</td>
+    <td class="nowrap">{{ risk(p.risk_level) }} <span class="score">{{ p.risk_score }}</span></td>
+    <td class="nowrap">{{ p.first_seen|ts }}</td>
+    <td class="nowrap">{{ p.last_seen|ts }}</td>
+    <td>{{ p.total }}</td>
+    <td>{{ p.suspicious }}</td>
+    <td class="mono clip">{{ p.top_endpoint }}</td>
+    <td>{% for m in p.methods %}<span class="method">{{ m }}</span> {% endfor %}</td>
+    <td>{{ p.fingerprints }}</td>
+  </tr>
+  {% else %}<tr><td colspan="9" class="empty">No sources recorded yet. Visit a decoy or load simulated data from the dashboard.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}
